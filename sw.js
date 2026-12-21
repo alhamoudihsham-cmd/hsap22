@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hsap22-v3';
+const CACHE_NAME = 'hsap22-v4';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
