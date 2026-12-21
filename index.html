@@ -67,10 +67,10 @@ const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),sg=t=>t.type=='inc'?t.a:-t.a;
 let tab='hub',month=today().slice(0,7),editId=null,q='',tt,rst=0;
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2200)};
 const opts=(a,s)=>a.map(x=>`<option ${x==s?'selected':''}>${esc(x)}</option>`).join('');
-const TABS=[['hub','🏠 الواجهة'],['home','الرئيسية'],['tx','المعاملات'],['bud','الميزانية'],['debt','الديون'],['bus','🚌 حساب الباص'],['am','🤝 حسابات أمانة'],['gro','🛒 حسابات البقالات والخضروات'],['fa','👨 الوالد'],['jam','👥 الجمعية'],['goal','الأهداف'],['set','الإعدادات']];
+const TABS=[['hub','🏠 الواجهة'],['home','الرئيسية'],['tx','المعاملات'],['bud','الميزانية'],['debt','الديون'],['bus','🚌 حساب الباص'],['am','🤝 حسابات أمانة'],['gro','🛒 حسابات البقالات والخضروات'],['fa','👨 الوالد'],['ab','🧑 عبدالله'],['ho','🏡 البيت'],['jam','👥 الجمعية'],['goal','الأهداف'],['set','الإعدادات']];
 const mp=()=>`<div class="mp">${calBar()}<input type="month" value="${month}" onchange="month=this.value||month;render()"></div>`;
 
-const HI={hub:'🏠',home:'📊',tx:'💳',bud:'🧮',debt:'📒',bus:'🚌',am:'🤝',gro:'🛒',fa:'👨',jam:'👥',goal:'🎯',set:'⚙️'};
+const HI={hub:'🏠',home:'📊',tx:'💳',bud:'🧮',debt:'📒',bus:'🚌',am:'🤝',gro:'🛒',fa:'👨',ab:'🧑',ho:'🏡',jam:'👥',goal:'🎯',set:'⚙️'};
 let hubEd=false;
 function togHide(id){const i=S.hide.indexOf(id);i<0?S.hide.push(id):S.hide.splice(i,1);save();render()}
 function vHub(){const L=TABS.filter(t=>t[0]!='hub');
@@ -166,7 +166,7 @@ function render(){
  $('#nav').innerHTML=TABS.filter(t=>!S.hide.includes(t[0])).map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join('');
  const tg=today(),th=hj(tg,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  $('#td').textContent=S.hijri?th+' · '+tg:tg+' · '+th;
- $('#app').innerHTML=(tab!='hub'?'<button class="b s noprint" style="margin-bottom:10px" onclick="tab=\'hub\';amSel=null;grSel=null;dSel=null;render();scrollTo(0,0)">← الواجهة</button>':'')+({hub:vHub,jam:vJam,home:vHome,tx:vTx,bud:vBud,debt:vDebt,bus:vBus,am:vAm,gro:vGro,fa:vFa,goal:vGoal,set:vSet})[tab]();
+ $('#app').innerHTML=(tab!='hub'?'<button class="b s noprint" style="margin-bottom:10px" onclick="tab=\'hub\';amSel=null;grSel=null;dSel=null;render();scrollTo(0,0)">← الواجهة</button>':'')+({hub:vHub,jam:vJam,home:vHome,tx:vTx,bud:vBud,debt:vDebt,bus:vBus,am:vAm,gro:vGro,fa:()=>vFa('fa'),ab:()=>vFa('ab'),ho:()=>vFa('ho'),goal:vGoal,set:vSet})[tab]();
  if(tab=='tx')list();
  postRender();
 }
@@ -592,7 +592,7 @@ function ntfCard(){const N=S.ntf,u=(k,v)=>`S.ntf.${k}=${v};save()`;
  <button class="b s" style="margin-top:8px" onclick="S.ntf=DN();save();render()">استعادة الافتراضي</button></details></div>`}
 /* ===== v27: الحماية + الإعدادات + اختيار التاريخ + التعديل بدون حذف + سند استلام الرسوم ===== */
 function idDate(i){try{return new Date(+i).toISOString().slice(0,10)}catch(e){return today()}}
-function secDef(){return{h:'',salt:'',len:4,q:'',a:'',auto:5,setLock:true,delPin:false,confirmDel:true,fail:0,until:0}}
+function secDef(){return{h:'',salt:'',len:4,q:'',a:'',auto:5,setLock:true,delPin:false,confirmDel:true,fail:0,until:0,bio:''}}
 function normX(){
  S.sec=Object.assign(secDef(),S.sec||{});
  S.ui=Object.assign({theme:'auto',fs:15,hideAmt:false,start:'hub',bkDays:7,last:'hub'},S.ui||{});
@@ -633,9 +633,9 @@ function secInit(){
  ['click','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true}));
  setInterval(()=>{const a=+S.sec.auto;if(secOn()&&unlocked&&a>0&&Date.now()-lastAct>=a*60000)lockNow(1)},15000)}
 function lockNow(q){if(!secOn()){if(!q)toast('فعّل الحماية أولاً من الإعدادات');return}unlocked=false;setOK=false;lkBuf='';lkF=false;lockShow()}
-function lockShow(){let o=$('#lk');if(!o){o=document.createElement('div');o.id='lk';document.body.appendChild(o)}lkBuf='';lkF=false;lkDraw();lkTick()}
+function lockShow(){let o=$('#lk');if(!o){o=document.createElement('div');o.id='lk';document.body.appendChild(o)}lkBuf='';lkF=false;lkDraw();lkTick();if(S.sec.bio&&!document.hidden)setTimeout(bioGo,350)}
 function lkDraw(msg){const o=$('#lk');if(!o||lkF)return;const n=S.sec.len||4,left=Math.ceil((S.sec.until-Date.now())/1000);
- o.innerHTML=`<div class="lkc"><div style="font-size:46px">🔒</div><h3 style="margin:6px 0 2px;font-size:20px;color:var(--pri)">حساباتي الشخصية</h3><small class="mut">${left>0?'محاولات خاطئة كثيرة — انتظر '+left+' ثانية':'أدخل رمز الحماية'}</small><div class="dots">${Array.from({length:n},(_,i)=>`<i class="${i<lkBuf.length?'on':''}"></i>`).join('')}</div><div class="exp" style="min-height:24px;font-size:14px">${msg||''}</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button onclick="lkKey('${d}')">${d}</button>`).join('')}<button onclick="lkForgot()" style="font-size:13px">نسيت؟</button><button onclick="lkKey('0')">0</button><button onclick="lkKey('<')">⌫</button></div></div>`}
+ o.innerHTML=`<div class="lkc"><div style="font-size:46px">🔒</div><h3 style="margin:6px 0 2px;font-size:20px;color:var(--pri)">حساباتي الشخصية</h3><small class="mut">${left>0?'محاولات خاطئة كثيرة — انتظر '+left+' ثانية':'أدخل رمز الحماية'}</small><div class="dots">${Array.from({length:n},(_,i)=>`<i class="${i<lkBuf.length?'on':''}"></i>`).join('')}</div><div class="exp" style="min-height:24px;font-size:14px">${msg||''}</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button onclick="lkKey('${d}')">${d}</button>`).join('')}<button onclick="lkForgot()" style="font-size:13px">نسيت؟</button><button onclick="lkKey('0')">0</button><button onclick="lkKey('<')">⌫</button></div>${S.sec.bio?'<button class="b" style="margin-top:10px;width:100%" onclick="bioGo()">🖐️ فتح بالبصمة</button>':''}</div>`}
 function lkTick(){clearTimeout(lkT);if(Date.now()<S.sec.until)lkT=setTimeout(()=>{lkDraw();lkTick()},1000)}
 function lkKey(k){const n=S.sec.len||4;if(Date.now()<S.sec.until)return;
  if(k=='<')lkBuf=lkBuf.slice(0,-1);else if(lkBuf.length<n)lkBuf+=k;
@@ -644,7 +644,7 @@ function lkKey(k){const n=S.sec.len||4;if(Date.now()<S.sec.until)return;
   if(ok){S.sec.fail=0;S.sec.until=0;save();unlocked=true;lastAct=Date.now();const o=$('#lk');o&&o.remove();render()}
   else{S.sec.fail=(S.sec.fail||0)+1;if(S.sec.fail>=5)S.sec.until=Date.now()+Math.min(600,30*Math.pow(2,S.sec.fail-5))*1000;save();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}setTimeout(()=>lkDraw('الرمز غير صحيح'),120);lkTick()}}}
 function lkForgot(){lkF=true;const o=$('#lk'),q=S.sec.q;o.innerHTML=`<div class="lkc"><div style="font-size:40px">🔑</div><h3>استرجاع الدخول</h3>${q?`<p>${esc(q)}</p><input id="lka" placeholder="الجواب" autocomplete="off"><button class="b" style="margin-top:8px" onclick="lkAns()">تحقّق</button>`:'<p class="mut">لم يُحدَّد سؤال استرجاع لهذا الرمز.</p>'}<button class="b s" style="margin-top:8px" onclick="lkWipe()">🗑️ مسح كل البيانات وإعادة الضبط</button><button class="b s" style="margin-top:8px" onclick="lkF=false;lkBuf='';lkDraw()">← رجوع</button></div>`}
-function lkAns(){if(pinH(normAns($('#lka').value),S.sec.salt)!==S.sec.a)return toast('الجواب غير صحيح');S.sec.h='';S.sec.q='';S.sec.a='';S.sec.fail=0;S.sec.until=0;save();unlocked=true;lkF=false;const o=$('#lk');o&&o.remove();render();toast('تم الدخول — الحماية معطّلة، فعّلها برمز جديد من الإعدادات')}
+function lkAns(){if(pinH(normAns($('#lka').value),S.sec.salt)!==S.sec.a)return toast('الجواب غير صحيح');S.sec.h='';S.sec.q='';S.sec.a='';S.sec.bio='';S.sec.fail=0;S.sec.until=0;save();unlocked=true;lkF=false;const o=$('#lk');o&&o.remove();render();toast('تم الدخول — الحماية معطّلة، فعّلها برمز جديد من الإعدادات')}
 function lkWipe(){if(prompt('سيُمسح كل شيء نهائياً ولا يمكن التراجع.\nاكتب كلمة: مسح')!=='مسح')return;try{localStorage.removeItem('pf')}catch(e){}S=def();normBus();save();unlocked=true;lkF=false;tab='hub';const o=$('#lk');o&&o.remove();render();toast('تم المسح وإعادة الضبط')}
 function askPin(title,cb){mdl(`<h3>🔒 ${esc(title)}</h3><input id="apn" type="password" inputmode="numeric" maxlength="8" placeholder="رمز الحماية" autocomplete="off" onkeydown="if(event.key=='Enter')apOk()"><div class="f" style="margin-top:10px"><button class="b" onclick="apOk()">تأكيد</button><button class="b s" onclick="mdx('mp')">إلغاء</button></div>`,'mp');AP=cb;setTimeout(()=>{const i=$('#apn');i&&i.focus()},60)}
 function apOk(){if(!pinOk($('#apn').value))return toast('الرمز غير صحيح');mdx('mp');const f=AP;AP=null;f&&f()}
@@ -657,7 +657,7 @@ function secSet(){const p=$('#sp1').value,p2=$('#sp2').value,q=($('#sq').value||
  const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
  S.sec.salt=salt;S.sec.h=pinH(p,salt);S.sec.len=p.length;S.sec.q=q;S.sec.a=q?pinH(normAns(a),salt):'';S.sec.fail=0;S.sec.until=0;unlocked=true;setOK=true;save();render();toast('تم تفعيل الحماية 🔒')}
 function secChg(){if(!pinOk($('#so').value))return toast('الرمز الحالي غير صحيح');const p=$('#sp1').value,p2=$('#sp2').value;if(!/^\d{4,8}$/.test(p))return toast('الرمز الجديد من 4 إلى 8 أرقام');if(p!==p2)return toast('الرمزان غير متطابقين');S.sec.h=pinH(p,S.sec.salt);S.sec.len=p.length;save();render();toast('تم تغيير الرمز ✓')}
-function secOff(){if(!pinOk($('#so').value))return toast('أدخل الرمز الحالي لإزالة الحماية');S.sec.h='';S.sec.q='';S.sec.a='';S.sec.fail=0;S.sec.until=0;save();render();toast('أُزيلت الحماية')}
+function secOff(){if(!pinOk($('#so').value))return toast('أدخل الرمز الحالي لإزالة الحماية');S.sec.h='';S.sec.q='';S.sec.a='';S.sec.bio='';S.sec.fail=0;S.sec.until=0;save();render();toast('أُزيلت الحماية')}
 function secQ(){if(!pinOk($('#so').value))return toast('أدخل الرمز الحالي أولاً');const q=($('#sq').value||'').trim(),a=($('#sa').value||'').trim();if(!q||!a)return toast('أدخل السؤال وجوابه');S.sec.q=q;S.sec.a=pinH(normAns(a),S.sec.salt);save();render();toast('تم حفظ سؤال الاسترجاع ✓')}
 function secOpt(k,v){S.sec[k]=v;save();render()}
 function secCard(){const o=secOn(),A=S.sec.auto;
@@ -670,11 +670,31 @@ function secCard(){const o=secOn(),A=S.sec.auto;
  <button class="b w" onclick="secChg()">🔑 تغيير الرمز</button>
  <input id="sq" class="w" placeholder="سؤال الاسترجاع${S.sec.q?' (الحالي: '+esc(S.sec.q)+')':''}"><input id="sa" class="w" placeholder="جواب السؤال" autocomplete="off">
  <button class="b s w" onclick="secQ()">💾 حفظ سؤال الاسترجاع</button>
+ ${S.sec.bio?'<button class="b s w" onclick="bioOff()">🖐️ إيقاف البصمة (مفعّلة ✓)</button>':'<button class="b s w" onclick="askPin(\'تفعيل البصمة\',bioReg)">🖐️ تفعيل فتح القفل ببصمة الجوال</button>'}
  <button class="b s w" onclick="lockNow()">🔒 قفل الآن</button>
  <button class="b w" style="background:var(--exp)" onclick="secOff()">إزالة الحماية</button></div>`
  :`<p class="mut" style="margin:0 0 8px">اجعل التطبيق يطلب رمزاً سرياً (4 إلى 8 أرقام) عند فتحه.</p><div class="f"><input id="sp1" type="password" inputmode="numeric" maxlength="8" placeholder="رمز جديد" autocomplete="new-password"><input id="sp2" type="password" inputmode="numeric" maxlength="8" placeholder="تأكيد الرمز" autocomplete="new-password"><input id="sq" class="w" placeholder="سؤال استرجاع (اختياري) مثل: اسم مدرستي الأولى"><input id="sa" class="w" placeholder="جواب السؤال" autocomplete="off"><button class="b w" onclick="secSet()">🔒 تفعيل الحماية</button></div>`}
  <div class="f" style="margin-top:8px">${chk('confirmDel','تأكيد قبل أي حذف')}</div>
  <small class="mut">⚠️ الحماية تقفل واجهة التطبيق على هذا الجهاز، لكنها لا تشفّر البيانات المخزّنة في المتصفح. احتفظ دائماً بنسخة احتياطية، ولا تنسَ الرمز (بدون سؤال الاسترجاع الحل الوحيد هو مسح البيانات).</small></div>`}
+/* ---------- البصمة (WebAuthn — بصمة/قفل الجوال) ---------- */
+let bioBusy=false;
+const b64=b=>btoa(String.fromCharCode.apply(null,new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function bioReg(){
+ if(!window.PublicKeyCredential||!navigator.credentials||!window.isSecureContext)return toast('البصمة تعمل فقط عند فتح التطبيق من رابط https (منشور على موقع) وفي متصفح يدعمها');
+ try{
+  if(!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))return toast('لا توجد بصمة أو قفل شاشة مفعّل في هذا الجوال');
+  const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'حساباتي الشخصية'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'user',displayName:'المستخدم'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+  S.sec.bio=b64(c.rawId);save();render();toast('تم تفعيل البصمة ✓')
+ }catch(e){toast('لم يتم تفعيل البصمة')}}
+async function bioGo(){
+ if(bioBusy||!S.sec.bio||unlocked||lkF)return;bioBusy=true;
+ try{
+  const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(S.sec.bio),transports:['internal']}],userVerification:'required',timeout:60000}});
+  if(a){S.sec.fail=0;S.sec.until=0;save();unlocked=true;lastAct=Date.now();const o=$('#lk');o&&o.remove();render()}
+ }catch(e){}
+ bioBusy=false}
+function bioOff(){S.sec.bio='';save();render();toast('تم إيقاف البصمة')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&secOn()&&!unlocked&&S.sec.bio)setTimeout(bioGo,350)});
 function togHideAmt(){S.ui.hideAmt=!S.ui.hideAmt;save();render()}
 function uiCard(){const sel=(k,arr,num)=>`<select onchange="S.ui.${k}=${num?'+':''}this.value;save();render()">${arr.map(([v,t])=>`<option value="${v}" ${S.ui[k]==v?'selected':''}>${t}</option>`).join('')}</select>`;
  return `<div class="card"><h3>🎨 المظهر والعرض</h3><div class="f">
@@ -1088,7 +1108,7 @@ async function jgCanvas(d){
 /* ---------- تشغيل ---------- */
 /* ---------- نسخة الوالد (سجل يومي مبسّط) ---------- */
 function FA(cfg){
- var K='fa_'+cfg.sid,D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}if(!D||!D.e)D={e:[]};
+ var K='fa_'+cfg.sid+(cfg.p&&cfg.p!='father'?'_'+cfg.p:''),D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}if(!D||!D.e)D={e:[]};
  var sv=function(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
  var q=function(x){return document.querySelector(x)};
  var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -1098,8 +1118,8 @@ function FA(cfg){
  var sel=cfg.accts.length?String(cfg.accts[0].id):'';
  var pick=function(){var els=document.querySelectorAll('#fa .fk');for(var i=0;i<els.length;i++){var on=els[i].getAttribute('data-k')==sel;els[i].className='fk'+(on?' on':'');if(on)q('#fsl').textContent='التسجيل في: '+els[i].textContent}};
  var tt,toast=function(m){var t=q('#fat');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(function(){t.style.opacity=0},2800)};
- document.title='سجل الوالد';document.documentElement.dir='rtl';
- document.body.innerHTML='<style>body{margin:0;background:#f1f5f4;font-family:Cairo,system-ui,sans-serif;color:#17332f}#fa{max-width:520px;margin:0 auto;padding:14px}#fa h1{font-size:24px;margin:6px 0 2px;color:#0f4c47}#fa .fm{color:#6b7a90;font-size:14px;text-align:center;padding:12px}#fa .fc{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 6px rgba(0,0,0,.08)}#fa select,#fa input{width:100%;box-sizing:border-box;font:18px Cairo,system-ui,sans-serif;padding:12px;margin:5px 0;border:1.5px solid #c9d6d3;border-radius:12px;background:#fff;color:#17332f}#fa button{font:700 19px Cairo,system-ui,sans-serif;border:0;border-radius:14px;padding:14px;width:100%;margin-top:6px;color:#fff;background:#0f4c47}#fa #fup{background:#1b8a5a;font-size:22px;padding:18px}#fa .fh{font-weight:700;color:#0f4c47;margin:14px 0 4px;font-size:15px}#fa .fr{display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:12px;padding:10px 12px;margin:5px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}#fa .fg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:6px}#fa .fk{background:#eef3f2;border:2px solid transparent;border-radius:14px;padding:10px 4px;text-align:center;font-weight:700;font-size:15px}#fa .fk.on{border-color:#1b8a5a;background:#e3f4ec}#fa .fx{width:auto;display:inline;padding:2px 9px;font-size:14px;margin:0;background:#b33}#fat{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17332f;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}</style><div id="fa"><h1>👨 سجل الوالد</h1><div class="fm" style="text-align:right;padding:0 0 6px">سجّل ما اشتريته أو دفعته، ثم اضغط «رفع».</div><div class="fc"><div class="fm" style="text-align:right;padding:0 0 6px">اختر المحل:</div><div id="fk" class="fg">'+cfg.accts.map(function(a){return'<div class="fk" data-k="'+esc(a.id)+'"><span style="font-size:28px">'+esc(a.k)+'</span><br>'+esc(a.n)+'</div>'}).join('')+'</div><div id="fsl" style="font-weight:700;color:#0f4c47;padding:2px 0 6px"></div><select id="ft"><option value="buy">🛒 شراء</option><option value="pay">💵 دفعت له</option></select><input id="fv" type="text" inputmode="decimal" placeholder="المبلغ" autocomplete="off"><input id="fd" type="date" value="'+td()+'"><input id="fn" placeholder="ملاحظة (اختياري)" autocomplete="off"><button id="fadd">➕ تسجيل</button></div><button id="fup">🔼 رفع</button><div id="fl"></div></div><div id="fat"></div>';
+ document.title='سجل '+(cfg.pn||'الوالد');document.documentElement.dir='rtl';
+ document.body.innerHTML='<style>body{margin:0;background:#f1f5f4;font-family:Cairo,system-ui,sans-serif;color:#17332f}#fa{max-width:520px;margin:0 auto;padding:14px}#fa h1{font-size:24px;margin:6px 0 2px;color:#0f4c47}#fa .fm{color:#6b7a90;font-size:14px;text-align:center;padding:12px}#fa .fc{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 6px rgba(0,0,0,.08)}#fa select,#fa input{width:100%;box-sizing:border-box;font:18px Cairo,system-ui,sans-serif;padding:12px;margin:5px 0;border:1.5px solid #c9d6d3;border-radius:12px;background:#fff;color:#17332f}#fa button{font:700 19px Cairo,system-ui,sans-serif;border:0;border-radius:14px;padding:14px;width:100%;margin-top:6px;color:#fff;background:#0f4c47}#fa #fup{background:#1b8a5a;font-size:22px;padding:18px}#fa .fh{font-weight:700;color:#0f4c47;margin:14px 0 4px;font-size:15px}#fa .fr{display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:12px;padding:10px 12px;margin:5px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}#fa .fg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:6px}#fa .fk{background:#eef3f2;border:2px solid transparent;border-radius:14px;padding:10px 4px;text-align:center;font-weight:700;font-size:15px}#fa .fk.on{border-color:#1b8a5a;background:#e3f4ec}#fa .fx{width:auto;display:inline;padding:2px 9px;font-size:14px;margin:0;background:#b33}#fat{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17332f;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}</style><div id="fa"><h1>'+esc(cfg.pe||'👨')+' سجل '+esc(cfg.pn||'الوالد')+'</h1><div class="fm" style="text-align:right;padding:0 0 6px">سجّل ما اشتريته أو دفعته، ثم اضغط «رفع».</div><div class="fc"><div class="fm" style="text-align:right;padding:0 0 6px">اختر المحل:</div><div id="fk" class="fg">'+cfg.accts.map(function(a){return'<div class="fk" data-k="'+esc(a.id)+'"><span style="font-size:28px">'+esc(a.k)+'</span><br>'+esc(a.n)+'</div>'}).join('')+'</div><div id="fsl" style="font-weight:700;color:#0f4c47;padding:2px 0 6px"></div><select id="ft"><option value="buy">🛒 شراء</option><option value="pay">💵 دفعت له</option></select><input id="fv" type="text" inputmode="decimal" placeholder="المبلغ" autocomplete="off"><input id="fd" type="date" value="'+td()+'"><input id="fn" placeholder="ملاحظة (اختياري)" autocomplete="off"><button id="fadd">➕ تسجيل</button></div><button id="fup">🔼 رفع</button><div id="fl"></div></div><div id="fat"></div>';
  function draw(){var E=D.e.slice().sort(function(a,b){return b.d.localeCompare(a.d)||b.c-a.c}).slice(0,100),h='',cd='';
   E.forEach(function(e){if(e.d!=cd){cd=e.d;var w='';try{w=new Date(cd+'T12:00:00').toLocaleDateString('ar',{weekday:'long'})}catch(x){}h+='<div class="fh">'+esc(w)+' · '+esc(cd)+'</div>'}
    var a=acc[e.a]||{n:'—',k:''};
@@ -1118,9 +1138,9 @@ function FA(cfg){
   var url=String(cfg.url||'').replace(/\/+$/,'');
   if(auto&&!url)return;
   if(busy)return;busy=true;b.disabled=true;
-  if(url){try{await Promise.all(p.map(function(e){return fetch(url+'/father/'+e.id+'.json',{method:'PUT',body:JSON.stringify(e)}).then(function(r){if(!r.ok)throw 0;e.s=1})}));sv();draw();toast(auto?'تم الرفع تلقائياً ✓':'تم الرفع إلى البرنامج الأصلي ✓');busy=false;b.disabled=false;return}catch(x){sv();draw();if(auto){toast('لا يوجد اتصال — سيُرفع تلقائياً عند عودته');busy=false;b.disabled=false;return}}}
+  if(url){try{await Promise.all(p.map(function(e){return fetch(url+'/'+(cfg.p||'father')+'/'+e.id+'.json',{method:'PUT',body:JSON.stringify(e)}).then(function(r){if(!r.ok)throw 0;e.s=1})}));sv();draw();toast(auto?'تم الرفع تلقائياً ✓':'تم الرفع إلى البرنامج الأصلي ✓');busy=false;b.disabled=false;return}catch(x){sv();draw();if(auto){toast('لا يوجد اتصال — سيُرفع تلقائياً عند عودته');busy=false;b.disabled=false;return}}}
   p=D.e.filter(function(x){return!x.s});if(!p.length){busy=false;b.disabled=false;return}
-  var blob=new Blob([JSON.stringify({fa:1,sid:cfg.sid,entries:p})],{type:'application/json'}),fn='سجل-الوالد-'+td()+'.json';
+  var blob=new Blob([JSON.stringify({fa:1,sid:cfg.sid,p:cfg.p||'father',entries:p})],{type:'application/json'}),fn='سجل-'+(cfg.pn||'الوالد')+'-'+td()+'.json';
   try{var fl=new File([blob],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl]});p.forEach(function(e){e.s=1});sv();draw();toast('تم إرسال الملف ✓');busy=false;b.disabled=false;return}}catch(x){if(x&&x.name=='AbortError'){busy=false;b.disabled=false;return}}
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1500);toast('تم حفظ الملف — أرسله لهشام');busy=false;b.disabled=false};
  q('#fup').onclick=function(){up(false)};
@@ -1128,33 +1148,37 @@ function FA(cfg){
  document.addEventListener('visibilitychange',function(){if(!document.hidden)up(true)});
  setInterval(function(){up(true)},20000);up(true);
  pick();draw()}
-function faBoot(){const m=location.hash.match(/^#father=(.+)/);if(!m)return false;let cfg;try{cfg=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))))}catch(e){return false}if(!cfg||!cfg.accts)return false;FA(cfg);return true}
-function faCfg(){return{sid:S.fa.sid,url:S.fa.url,accts:S.gro.map(a=>({id:a.id,n:a.name,k:gk(a)[0]}))}}
-function faSetUrl(v){S.fa.url=String(v||'').trim().replace(/\/+$/,'');save();toast('تم الحفظ ✓ — أعد مشاركة نسخة الوالد ليصله الإعداد الجديد')}
-async function faShare(kind){
- const cfg=faCfg();if(!cfg.accts.length)return toast('أضف حسابات البقالات والخضروات أولاً');
+const FP={fa:{k:'father',n:'الوالد',e:'👨'},ab:{k:'abdullah',n:'عبدالله',e:'🧑'},ho:{k:'home',n:'البيت',e:'🏡'}};
+const FPK=Object.keys(FP),fpBy=k=>FPK.find(t=>FP[t].k==k)||'fa',fpTag=t=>FP[t].e+' من '+FP[t].n;
+const faClean=(t,n)=>String(n||'').replace(new RegExp('\\s*·?\\s*'+fpTag(t)+'\\s*$'),'');
+function faBoot(){const m=location.hash.match(/^#(father|abdullah|home)=(.+)/);if(!m)return false;let cfg;try{cfg=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[2])))))}catch(e){return false}if(!cfg||!cfg.accts)return false;const t=fpBy(m[1]);cfg.p=FP[t].k;cfg.pn=FP[t].n;cfg.pe=FP[t].e;FA(cfg);return true}
+function faCfg(t){t=t||'fa';return{sid:S.fa.sid,url:S.fa.url,p:FP[t].k,pn:FP[t].n,pe:FP[t].e,accts:S.gro.map(a=>({id:a.id,n:a.name,k:gk(a)[0]}))}}
+function faSetUrl(v){S.fa.url=String(v||'').trim().replace(/\/+$/,'');save();toast('تم الحفظ ✓ — أعد مشاركة النسخ (الوالد / عبدالله / البيت) ليصلها الإعداد الجديد')}
+async function faShare(kind,t){t=t||'fa';
+ const cfg=faCfg(t);if(!cfg.accts.length)return toast('أضف حسابات البقالات والخضروات أولاً');
  if(kind=='link'){const base=location.href.split('#')[0];if(!/^https?:/.test(base))return toast('الرابط يحتاج نشر البرنامج على موقع — استخدم «مشاركة كملف»');
-  const u=base+'#father='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))));
-  try{if(navigator.share){await navigator.share({title:'سجل الوالد',url:u});return}}catch(e){if(e&&e.name=='AbortError')return}
+  const u=base+'#'+FP[t].k+'='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))));
+  try{if(navigator.share){await navigator.share({title:'سجل '+FP[t].n,url:u});return}}catch(e){if(e&&e.name=='AbortError')return}
   try{await navigator.clipboard.writeText(u);toast('تم نسخ الرابط ✓')}catch(e){prompt('انسخ الرابط',u)}return}
- const html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الوالد</title></head><body><script>('+FA.toString()+')('+JSON.stringify(cfg).replace(/</g,'\\u003c')+')<\/script></body></html>';
- const fn='الوالد.html',b=new Blob([html],{type:'text/html'});
+ const html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+FP[t].n+'</title></head><body><script>('+FA.toString()+')('+JSON.stringify(cfg).replace(/</g,'\\u003c')+')<\/script></body></html>';
+ const fn=FP[t].n+'.html',b=new Blob([html],{type:'text/html'});
  if(navigator.share){try{const fl=new File([b],fn,{type:'text/html'});if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl]});return}}catch(e){if(e&&e.name=='AbortError')return}}
- dl(b,fn);toast('تم حفظ ملف الوالد ✓')}
-function faApply(list){let n=0,dup=0,miss=0;const ok=[],seen=new Set();S.gro.forEach(a=>a.tx.forEach(t=>{if(t.fid)seen.add(t.fid)}));
+ dl(b,fn);toast('تم حفظ ملف '+FP[t].n+' ✓')}
+function faApply(list,t){t=t||'fa';let n=0,dup=0,miss=0;const ok=[],seen=new Set();S.gro.forEach(a=>a.tx.forEach(x=>{if(x.fid)seen.add(x.fid)}));
  (list||[]).forEach((e,i)=>{if(!e||!e.id)return;if(seen.has(e.id)){dup++;ok.push(e.id);return}const a=S.gro.find(x=>x.id==e.a),v=parseFloat(e.v);if(!a||!(v>0)){miss++;return}
-  a.tx.push({id:Date.now()+i+Math.floor(Math.random()*1000),t:e.t=='pay'?'pay':'buy',a:r2(v),d:/^\d{4}-\d\d-\d\d$/.test(e.d)?e.d:today(),n:((e.n||'').trim()?String(e.n).trim()+' · ':'')+'👨 من الوالد',fid:e.id});seen.add(e.id);ok.push(e.id);n++});
+  a.tx.push({id:Date.now()+i+Math.floor(Math.random()*1000),t:e.t=='pay'?'pay':'buy',a:r2(v),d:/^\d{4}-\d\d-\d\d$/.test(e.d)?e.d:today(),n:((e.n||'').trim()?String(e.n).trim()+' · ':'')+fpTag(t),fid:e.id,who:t});seen.add(e.id);ok.push(e.id);n++});
  if(n)save();return{n,dup,miss,ok}}
-async function faPull(silent){const u=S.fa.url;if(!u){if(!silent)toast('أدخل رابط قاعدة الرفع أولاً، أو استورد ملف الوالد');return}
- try{const r=await fetch(u+'/father.json');if(!r.ok)throw 0;const o=await r.json()||{},res=faApply(Object.values(o));
-  await Promise.all(res.ok.map(id=>fetch(u+'/father/'+id+'.json',{method:'DELETE'}).catch(()=>0)));
-  if(res.n){const ae=document.activeElement;if(!silent||!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))render();toast('تم استلام '+res.n+' تسجيل من الوالد ✓')}else if(!silent)toast(res.miss?'توجد تسجيلات لحسابات محذوفة':'لا توجد تسجيلات جديدة من الوالد')}
- catch(e){if(!silent)toast('تعذّر الاتصال بقاعدة الرفع')}}
-function faFile(inp){const fl=inp.files&&inp.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||!Array.isArray(d.entries))throw 0;const r=faApply(d.entries);render();toast(r.n?'تم استيراد '+r.n+' تسجيل ✓':(r.dup?'كلها مستوردة سابقاً':'لا توجد تسجيلات صالحة'))}catch(e){toast('الملف غير صالح')}inp.value=''};rd.readAsText(fl)}
-function vFa(){const rows=[];S.gro.forEach(a=>a.tx.forEach(t=>{if(t.fid)rows.push({a,t})}));rows.sort((x,y)=>y.t.d.localeCompare(x.t.d)||y.t.id-x.t.id);
- return faCard().replace('<details>','<details open>')+`<div class="card"><h3>📋 ما سجّله الوالد (${rows.length})</h3>${rows.length?rows.slice(0,60).map(({a,t})=>`<div class="row"><div><b>${t.t=='pay'?'💵':'🛒'} ${esc(a.name)}</b><br><small class="mut">${fd(t.d)}${(t.n||'').replace(/\s*·?\s*👨 من الوالد$/,'')?' · '+esc((t.n||'').replace(/\s*·?\s*👨 من الوالد$/,'')):''}</small></div><b>${fmt(t.a)}</b></div>`).join(''):'<span class="mut">لا توجد تسجيلات واردة من الوالد بعد</span>'}</div>`}
-function faCard(){const F=S.fa;
- return `<div class="card"><details><summary>👨 نسخة الوالد — سجل يومي للبقالات والخضروات</summary><p class="mut" style="margin:8px 0">نسخة مبسّطة تُرسَل للوالد: يسجّل فيها المشتريات يومياً دون أن يرى أي رصيد أو تفاصيل حسابات، ثم يضغط «رفع» فتصل تسجيلاته إلى هذا البرنامج.</p><div class="f"><button class="b" onclick="faShare('file')">📄 مشاركة كملف</button><button class="b s" onclick="faShare('link')">🔗 مشاركة كرابط</button><label class="w"><small class="mut">رابط قاعدة الرفع المباشر (Firebase Realtime Database) — اختياري</small><input value="${esc(F.url)}" placeholder="https://xxxx-default-rtdb.firebaseio.com" onchange="faSetUrl(this.value)"></label><button class="b s" onclick="faPull()">📥 استلام ما رفعه الوالد الآن</button><button class="b s" onclick="$('#faf').click()">📂 استيراد ملف من الوالد</button><input id="faf" type="file" accept=".json,application/json" style="display:none" onchange="faFile(this)"></div><p class="mut" style="margin:8px 0;font-size:12px">الرفع عند الوالد تلقائي بمجرد التسجيل (عند وجود رابط قاعدة الرفع) ويصل هنا تلقائياً كل نصف دقيقة. بدون رابط قاعدة الرفع: زر «رفع» عند الوالد يرسل ملفاً (واتساب مثلاً) وتستورده من «استيراد ملف». الرابط يعمل فقط إذا كان البرنامج منشوراً على موقع.</p></details></div>`}
+async function faPull(silent){const u=S.fa.url;if(!u){if(!silent)toast('أدخل رابط قاعدة الرفع أولاً، أو استورد ملف التسجيلات');return}
+ let tot=0,miss=0,err=0;const who=[];
+ for(const t of FPK){try{const r=await fetch(u+'/'+FP[t].k+'.json');if(!r.ok)throw 0;const o=await r.json()||{},res=faApply(Object.values(o),t);miss+=res.miss;
+  await Promise.all(res.ok.map(id=>fetch(u+'/'+FP[t].k+'/'+id+'.json',{method:'DELETE'}).catch(()=>0)));if(res.n){tot+=res.n;who.push(FP[t].n)}}catch(e){err++}}
+ if(tot){const ae=document.activeElement;if(!silent||!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))render();toast('تم استلام '+tot+' تسجيل من '+who.join(' و')+' ✓')}
+ else if(!silent)toast(err==FPK.length?'تعذّر الاتصال بقاعدة الرفع':miss?'توجد تسجيلات لحسابات محذوفة':'لا توجد تسجيلات جديدة')}
+function faFile(inp){const fl=inp.files&&inp.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||!Array.isArray(d.entries))throw 0;const r=faApply(d.entries,fpBy(d.p||'father'));render();toast(r.n?'تم استيراد '+r.n+' تسجيل ✓':(r.dup?'كلها مستوردة سابقاً':'لا توجد تسجيلات صالحة'))}catch(e){toast('الملف غير صالح')}inp.value=''};rd.readAsText(fl)}
+function vFa(t){t=t||'fa';const rows=[];S.gro.forEach(a=>a.tx.forEach(x=>{if(x.fid&&(x.who||'fa')==t)rows.push({a,t:x})}));rows.sort((x,y)=>y.t.d.localeCompare(x.t.d)||y.t.id-x.t.id);
+ return faCard(t).replace('<details>','<details open>')+`<div class="card"><h3>📋 ما سجّله ${FP[t].n} (${rows.length})</h3>${rows.length?rows.slice(0,60).map(({a,t:x})=>{const nn=faClean(t,x.n);return `<div class="row"><div><b>${x.t=='pay'?'💵':'🛒'} ${esc(a.name)}</b><br><small class="mut">${fd(x.d)}${nn?' · '+esc(nn):''}</small></div><b>${fmt(x.a)}</b></div>`}).join(''):'<span class="mut">لا توجد تسجيلات واردة من '+FP[t].n+' بعد</span>'}</div>`}
+function faCard(t){t=t||'fa';const F=S.fa,n=FP[t].n;
+ return `<div class="card"><details><summary>${FP[t].e} نسخة ${n} — سجل يومي للبقالات والخضروات</summary><p class="mut" style="margin:8px 0">نسخة مبسّطة تُرسَل لـ«${n}»: يسجّل فيها المشتريات والدفعات دون أن يرى أي رصيد أو تفاصيل حسابات، ثم يضغط «رفع» فتصل تسجيلاته إلى هذا البرنامج (نفس صلاحيات الوالد).</p><div class="f"><button class="b" onclick="faShare('file','${t}')">📄 مشاركة كملف</button><button class="b s" onclick="faShare('link','${t}')">🔗 مشاركة كرابط</button><label class="w"><small class="mut">رابط قاعدة الرفع المباشر (Firebase Realtime Database) — اختياري، مشترك بين الوالد وعبدالله والبيت</small><input value="${esc(F.url)}" placeholder="https://xxxx-default-rtdb.firebaseio.com" onchange="faSetUrl(this.value)"></label><button class="b s" onclick="faPull()">📥 استلام ما رُفع الآن</button><button class="b s" onclick="$('#faf').click()">📂 استيراد ملف تسجيلات</button><input id="faf" type="file" accept=".json,application/json" style="display:none" onchange="faFile(this)"></div><p class="mut" style="margin:8px 0;font-size:12px">الرفع تلقائي بمجرد التسجيل (عند وجود رابط قاعدة الرفع) ويصل هنا تلقائياً كل نصف دقيقة. بدون رابط قاعدة الرفع: زر «رفع» يرسل ملفاً (واتساب مثلاً) وتستورده من «استيراد ملف». الرابط يعمل فقط إذا كان البرنامج منشوراً على موقع. إن كانت قواعد Firebase مقيَّدة بمسار father فقط فأضف المسارين abdullah و home.</p></details></div>`}
 if(S.ui.start=='last'&&S.ui.last&&S.ui.last!='set'&&TABS.some(t=>t[0]==S.ui.last))tab=S.ui.last;
 if(!faBoot()){secInit();render();faPull(1);setInterval(()=>faPull(1),30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)faPull(1)})}
 
